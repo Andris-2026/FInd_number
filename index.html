@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos Memory - Static Lamp Edition</title>
+    <style>
+        :root {
+            --brass: #b58921;
+            --copper: #8b4513;
+            --iron: rgba(30, 30, 30, 0.65);
+            --gold: #ffd700;
+            --wood-glass: rgba(40, 25, 10, 0.7);
+            --lamp-color: #ffd700;
+        }
+
+        body {
+            background-image: 
+                radial-gradient(circle at 50% 50%, transparent, rgba(0,0,0,0.5)),
+                url('fons.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #1a0f0a; 
+            color: var(--brass);
+            font-family: 'Georgia', serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .lamp-container {
+            margin-bottom: 8px;
+            padding: 3px;
+            border: 2px solid var(--copper);
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+        }
+
+        .indicator-light {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--lamp-color);
+            box-shadow: 0 0 10px var(--lamp-color);
+            animation: lampPulse 2s infinite alternate;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        @keyframes lampPulse { from { opacity: 0.5; } to { opacity: 1; } }
+
+        /* Kļūdas stāvoklis bez mirgošanas */
+        .lamp-error {
+            background: #ff0000 !important;
+            box-shadow: 0 0 20px #ff0000 !important;
+            animation: none !important; /* Apstādina pulsāciju kļūdas laikā */
+            opacity: 1 !important;
+        }
+
+        .header {
+            z-index: 5;
+            text-align: center;
+            margin-bottom: 10px;
+            border: 2px double var(--brass);
+            padding: 5px 20px;
+            background: var(--wood-glass);
+            backdrop-filter: blur(5px);
+        }
+
+        .header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 2px; }
+
+        .scoreboard {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .player-box {
+            background: var(--wood-glass);
+            padding: 5px 15px;
+            border: 1px solid var(--copper);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .player-box.active {
+            border-color: var(--gold);
+            background: rgba(80, 50, 20, 0.7);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 10px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .card {
+            width: 65px;
+            height: 85px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(181, 137, 33, 0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        .card-back { background: var(--iron); }
+        .card-back::after { content: "⚙"; font-size: 20px; opacity: 0.25; }
+
+        .card-front {
+            background: var(--wood-glass);
+            transform: rotateY(180deg);
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--gold);
+            text-shadow: 1px 1px 2px #000;
+            border: 1.5px solid var(--brass);
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .steam-btn {
+            background: rgba(61, 43, 31, 0.7);
+            color: var(--gold);
+            border: 1px solid var(--brass);
+            padding: 6px 12px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+        }
+
+        .steam-btn.muted { color: #666; border-color: #444; background: rgba(20, 20, 20, 0.8); }
+
+        .btn-restart {
+            position: absolute;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            background: var(--gold);
+            color: #000;
+            border: 3px double #000;
+            display: none;
+            z-index: 20;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lamp-container">
+        <div id="mainLamp" class="indicator-light"></div>
+    </div>
+
+    <div class="header">
+        <h1>STEAM MEMORY MODULE</h1>
+    </div>
+
+    <div class="scoreboard">
+        <div id="p1Box" class="player-box active">
+            <div style="font-size: 0.55rem; opacity: 0.8;">OPERATOR I</div>
+            <div id="p1Score" style="font-size: 1.1rem; font-weight: bold;">0</div>
+        </div>
+        <div id="p2Box" class="player-box">
+            <div style="font-size: 0.55rem; opacity: 0.8;">OPERATOR II</div>
+            <div id="p2Score" style="font-size: 1.1rem; font-weight: bold;">0</div>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameBoard"></div>
+
+    <button class="btn-restart" id="restartBtn" onclick="initGame()">RE-ENGAGE SYSTEM</button>
+
+    <div class="controls">
+        <button id="soundBtn" class="steam-btn" onclick="toggleSound()">Audio: ON</button>
+        <button class="steam-btn" onclick="initGame()">Reset</button>
+    </div>
+
+    <script>
+        let nextNumber = 1, isProcessing = false, currentPlayer = 1;
+        let p1Errors = 0, p2Errors = 0, isSoundOn = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const mainLamp = document.getElementById('mainLamp');
+        const soundBtn = document.getElementById('soundBtn');
+
+        function playSound(f, t, d, v=0.1) {
+            if (!isSoundOn) return;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = t;
+            osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+            g.gain.setValueAtTime(v, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + d);
+        }
+
+        const sounds = {
+            flip: () => playSound(220, 'triangle', 0.15, 0.1),
+            success: () => { playSound(523, 'sine', 0.2); setTimeout(()=>playSound(659, 'sine', 0.2), 80); },
+            error: () => playSound(85, 'sawtooth', 0.4, 0.15),
+            win: () => { [440, 554, 659, 880].forEach((f, i)=>setTimeout(()=>playSound(f, 'sine', 0.4), i*120)); }
+        };
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            soundBtn.innerText = isSoundOn ? "Audio: ON" : "Audio: OFF";
+            soundBtn.classList.toggle('muted', !isSoundOn);
+            if(isSoundOn) playSound(440, 'sine', 0.1);
+        }
+
+        function initGame() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            nextNumber = 1; isProcessing = false; currentPlayer = 1;
+            p1Errors = 0; p2Errors = 0;
+            updateUI();
+            document.getElementById('restartBtn').style.display = 'none';
+            mainLamp.classList.remove('lamp-error');
+
+            const nums = Array.from({length: 20}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+            nums.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<div class="card-face card-back"></div><div class="card-face card-front">${n}</div>`;
+                card.onclick = () => {
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    handleMove(card, n);
+                };
+                board.appendChild(card);
+            });
+        }
+
+        function updateUI() {
+            document.getElementById('p1Score').innerText = p1Errors;
+            document.getElementById('p2Score').innerText = p2Errors;
+            document.getElementById('p1Box').classList.toggle('active', currentPlayer === 1);
+            document.getElementById('p2Box').classList.toggle('active', currentPlayer === 2);
+        }
+
+        function handleMove(card, val) {
+            if (isProcessing || card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            sounds.flip();
+
+            if (val === nextNumber) {
+                if (nextNumber === 20) {
+                    sounds.win();
+                    document.getElementById('restartBtn').style.display = 'block';
+                } else {
+                    nextNumber++;
+                    sounds.success();
+                }
+            } else {
+                isProcessing = true;
+                if (currentPlayer === 1) p1Errors++; else p2Errors++;
+                mainLamp.classList.add('lamp-error');
+                sounds.error();
+                updateUI();
+                
+                setTimeout(() => {
+                    document.querySelectorAll('.card').forEach(c => c.classList.remove('flipped'));
+                    nextNumber = 1;
+                    currentPlayer = currentPlayer === 1 ? 2 : 1;
+                    mainLamp.classList.remove('lamp-error');
+                    updateUI();
+                    isProcessing = false;
+                }, 1000);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
